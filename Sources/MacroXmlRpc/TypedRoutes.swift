@@ -15,9 +15,7 @@ public protocol IntrospectibleXmlRpcValue: XmlRpcValueRepresentable {
 
 public extension RouteKeeper {
   
-  // TODO: To finish up introspection, this needs to be decoupled from
-  //       `synchronousCall`.
-  
+  // XML-RPC lists the result type before the parameter types.
   @inlinable
   @discardableResult
   func rpc<A1, R>(_ methodName: String, execute: @escaping ( A1 ) throws -> R)
@@ -25,7 +23,8 @@ public extension RouteKeeper {
        where A1 : IntrospectibleXmlRpcValue,
              R  : IntrospectibleXmlRpcValue
   {
-    return post(xmlrpc.synchronousCall(methodName) { call in
+    let signature = [ R.xmlRpcValueType, A1.xmlRpcValueType ]
+    return post(xmlrpc.synchronousCall(methodName, signature: signature) { call in
       guard call.parameters.count == 1,
             let a1 = A1(xmlRpcValue: call.parameters[0])
        else { throw XmlRpc.Fault(code: 400, reason: "Invalid parameters") }
@@ -42,7 +41,8 @@ public extension RouteKeeper {
              A2 : IntrospectibleXmlRpcValue,
              R  : IntrospectibleXmlRpcValue
   {
-    return post(xmlrpc.synchronousCall(methodName) { call in
+    let signature = [ R.xmlRpcValueType, A1.xmlRpcValueType, A2.xmlRpcValueType ]
+    return post(xmlrpc.synchronousCall(methodName, signature: signature) { call in
       guard call.parameters.count == 2,
             let a1 = A1(xmlRpcValue: call.parameters[0]),
             let a2 = A2(xmlRpcValue: call.parameters[1])

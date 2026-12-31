@@ -25,6 +25,11 @@ let package = Package(
     .target(name: "MacroXmlRpc", dependencies: [ 
       "Macro", "MacroExpress", 
       .product(name: "XmlRpc", package: "SwiftXmlRpc") 
+    ]),
+    .testTarget(name: "MacroXmlRpcTests", dependencies: [
+      "MacroXmlRpc",
+      .product(name: "MacroTestUtilities", package: "Macro"),
+      .product(name: "XmlRpc", package: "SwiftXmlRpc")
     ])
   ]
 )
