@@ -63,11 +63,16 @@ public extension xmlrpc {
           }
           
           switch methodName {
-            case "system.listMethods", "getCapabilities":
-              req.addSignature([], for: methodName)
-            case "system.methodSignature", "system.methodHelp",
-                 "system.methodExist":
-              req.addSignature([ .string ], for: methodName)
+            case "system.listMethods":
+              req.addSignature([ .array ], for: methodName)
+            case "getCapabilities":
+              req.addSignature([ .dictionary ], for: methodName)
+            case "system.methodSignature":
+              req.addSignature([ .array, .string ], for: methodName)
+            case "system.methodHelp":
+              req.addSignature([ .string, .string ], for: methodName)
+            case "system.methodExist":
+              req.addSignature([ .bool, .string ], for: methodName)
             default: break
           }
           
@@ -204,13 +209,12 @@ func generateHelpForMethod(_ methodName: String,
       "The method '\(methodName)' exists, but no documentation is available."
   }
   
-  var ms =
-    "The method '\(methodName)' can be called with the following signatures:"
-  ms += "\n\n"
-  for signature in signatures {
-    ms += "    \(methodName)("
-    ms += signature.map { $0.xmlRpcValue.stringValue }.joined(separator: ", ")
-    ms += ")"
+  let lines = signatures.compactMap { signature -> String? in
+    guard let result = signature.first else { return nil }
+    let args = signature.dropFirst().map { $0.xmlRpcValue.stringValue }
+    return "    \(methodName)(\(args.joined(separator: ", ")))"
+         + " -> \(result.xmlRpcValue.stringValue)"
   }
-  return ms
+  return "The method '\(methodName)' can be called with the following signatures:\n\n"
+       + lines.joined(separator: "\n")
 }

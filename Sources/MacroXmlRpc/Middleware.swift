@@ -26,6 +26,14 @@ public extension xmlrpc {
                                                   -> XmlRpcValueRepresentable)
        -> Middleware
   {
+    return synchronousCall(methodName, signature: nil, execute: execute)
+  }
+
+  @usableFromInline
+  internal static func synchronousCall(
+    _ methodName: String?, signature: [XmlRpc.Value.ValueType]?,
+    execute: @escaping ( XmlRpc.Call ) throws -> XmlRpcValueRepresentable
+  ) -> Middleware {
     return { req, res, next in
       guard req.method == "POST" else { return next() }
       
@@ -48,6 +56,15 @@ public extension xmlrpc {
         }
         
         if let methodName = methodName, call.methodName != methodName {
+          // Only collect signatures for the method this request is asking
+          // about. Leave the call to the introspection middleware at the end.
+          if let signature = signature,
+             call.methodName == "system.methodSignature" ||
+             call.methodName == "system.methodHelp",
+             call.parameters.first?.stringValue == methodName
+          {
+            req.addSignature(signature, for: methodName)
+          }
           return next()
         }
         

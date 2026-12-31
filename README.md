@@ -29,6 +29,13 @@ app.route("/RPC2")
 app.listen(1337)
 ```
 
+For a typed handler, `system.methodSignature` returns the result type
+followed by the argument types. For example, `add` above reports
+`[["int", "int", "int"]]`, and `system.methodHelp` shows
+`add(int, int) -> int`. Register `xmlrpc.introspection()` after the
+routes you want to describe. A raw `XmlRpc.Call` handler such as `ping`
+doesn't declare the types of its parameters.
+
 ## Environment Variables
 
 - `macro.core.numthreads`
